@@ -1,0 +1,138 @@
+package com.test;
+
+import java.sql.*;
+import java.util.Scanner;
+
+public class CustomerCrud {
+    static Connection con;
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/Company",
+                "root",
+                "admin69"
+            );
+
+            int choice;
+            do {
+                System.out.println("\n------EMPLOYEE MENU-------");
+                System.out.println("1.INSERT");
+                System.out.println("2.DISPLAY");
+                System.out.println("3.UPDATE");
+                System.out.println("4.DELETE");
+                System.out.println("5.EXIT");
+                System.out.print("Enter Choice: ");
+
+                choice = sc.nextInt();
+
+                switch (choice) {
+
+                    case 1:
+                        insertEmployee(sc);
+                        break;
+
+                    case 2:
+                        displayEmployee();
+                        break;
+
+                    case 3:
+                        updateEmployee(sc);
+                        break;
+
+                    case 4:
+                        deleteEmployee(sc);
+                        break;
+
+                    case 5:
+                        System.out.println("Exiting...");
+                        break;
+
+                    default:
+                        System.out.println("Invalid choice");
+                }
+
+            } while (choice != 5);
+
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+
+    // INSERT
+    static void insertEmployee(Scanner sc) throws Exception {
+        System.out.print("Enter ID: ");
+        int eid = sc.nextInt();
+        sc.nextLine();
+
+        System.out.print("Enter Name: ");
+        String ename = sc.nextLine();
+
+        System.out.print("Enter Age: ");
+        int age = sc.nextInt();
+
+        String sql = "INSERT INTO employees VALUES (?,?,?)";
+        PreparedStatement ps = con.prepareStatement(sql);
+
+        ps.setInt(1, eid);
+        ps.setString(2, ename);
+        ps.setInt(3, age);
+
+        ps.executeUpdate();
+
+        System.out.println("Record Inserted Successfully");
+    }
+
+    // DISPLAY
+    static void displayEmployee() throws Exception {
+        String sql = "SELECT * FROM employees";
+        Statement stmt = con.createStatement();
+
+        ResultSet rs = stmt.executeQuery(sql);
+
+        while (rs.next()) {
+            System.out.println("ID: " + rs.getInt("eid"));
+            System.out.println("Name: " + rs.getString("ename"));
+            System.out.println("Age: " + rs.getInt("age"));
+            System.out.println("----------------------");
+        }
+    }
+
+    // UPDATE
+    static void updateEmployee(Scanner sc) throws Exception {
+        System.out.print("Enter Employee ID to update: ");
+        int eid = sc.nextInt();
+
+        System.out.print("Enter New Age: ");
+        int age = sc.nextInt();
+
+        String sql = "UPDATE employees SET age=? WHERE eid=?";
+        PreparedStatement ps = con.prepareStatement(sql);
+
+        ps.setInt(1, age);
+        ps.setInt(2, eid);
+
+        ps.executeUpdate();
+
+        System.out.println("Record Updated Successfully");
+    }
+
+    // DELETE
+    static void deleteEmployee(Scanner sc) throws Exception {
+        System.out.print("Enter Employee ID to delete: ");
+        int eid = sc.nextInt();
+
+        String sql = "DELETE FROM employees WHERE eid=?";
+        PreparedStatement ps = con.prepareStatement(sql);
+
+        ps.setInt(1, eid);
+
+        ps.executeUpdate();
+
+        System.out.println("Record Deleted Successfully");
+    }
+}
